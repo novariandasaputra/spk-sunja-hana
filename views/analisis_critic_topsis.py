@@ -98,56 +98,45 @@ def show():
         if df.empty:
             st.warning("Belum ada data untuk periode ini.")
         else:
-            st.markdown("""
-            <div class="soft-card">
-                <div style="font-weight:600;color:#243B53;margin-bottom:0.75rem;">
-                    Pratinjau Matriks Keputusan Awal
-                </div>
-            """, unsafe_allow_html=True)
-            disp = df.rename(columns={
-                "nama": "Kategori", "C1": "C1: Qty",
-                "C2": "C2: Amount (Rp)", "C3": "C3: Bulan Aktif",
-                "C4": "C4: CV Qty",
-            })
-            st.dataframe(
-                disp[["Kategori", "C1: Qty", "C2: Amount (Rp)", "C3: Bulan Aktif", "C4: CV Qty"]],
-                use_container_width=True, hide_index=True,
-                column_config={
-                    "C1: Qty": st.column_config.NumberColumn(format="%,.0f"),
-                    "C2: Amount (Rp)": st.column_config.NumberColumn(format="Rp %,.0f"),
-                    "C4: CV Qty": st.column_config.NumberColumn(format="%.4f"),
-                },
-            )
-            st.markdown("</div>", unsafe_allow_html=True)
+            with st.container(border=True):
+                section_title("Pratinjau Matriks Keputusan Awal", icon_key="layers", tone="blue")
+                disp = df.rename(columns={
+                    "nama": "Kategori", "C1": "C1: Qty",
+                    "C2": "C2: Amount (Rp)", "C3": "C3: Bulan Aktif",
+                    "C4": "C4: CV Qty",
+                })
+                st.dataframe(
+                    disp[["Kategori", "C1: Qty", "C2: Amount (Rp)", "C3: Bulan Aktif", "C4: CV Qty"]],
+                    use_container_width=True, hide_index=True,
+                    column_config={
+                        "C1: Qty": st.column_config.NumberColumn(format="%,.0f"),
+                        "C2: Amount (Rp)": st.column_config.NumberColumn(format="Rp %,.0f"),
+                        "C4: CV Qty": st.column_config.NumberColumn(format="%.4f"),
+                    },
+                )
 
     # ── Validasi Data ─────────────────────────────────────────────────────────
     if btn_validate:
         result = validate_data(tahun, bulan_awal, bulan_akhir)
-        st.markdown("""
-        <div class="soft-card">
-            <div style="font-weight:600;color:#243B53;margin-bottom:0.75rem;">
-                Hasil Validasi
-            </div>
-        """, unsafe_allow_html=True)
+        with st.container(border=True):
+            section_title("Hasil Validasi", icon_key="info", tone="mint")
 
-        for msg in result["messages"]:
-            clean_msg = msg.replace("✅ ", "").replace("⚠ ", "").replace("ℹ ", "")
-            if "✅" in msg:
-                st.success(clean_msg)
-            elif "⚠" in msg:
-                st.warning(clean_msg)
-            else:
-                st.info(clean_msg)
+            for msg in result["messages"]:
+                clean_msg = msg.replace("✅ ", "").replace("⚠ ", "").replace("ℹ ", "")
+                if "✅" in msg:
+                    st.success(clean_msg)
+                elif "⚠" in msg:
+                    st.warning(clean_msg)
+                else:
+                    st.info(clean_msg)
 
-        s = result["stats"]
-        if s:
-            col_a, col_b = st.columns(2)
-            with col_a:
-                st.metric("Jumlah Alternatif", s.get("jumlah_alternatif", 0))
-            with col_b:
-                st.metric("Jumlah Kriteria", s.get("jumlah_kriteria", 4))
-
-        st.markdown("</div>", unsafe_allow_html=True)
+            s = result["stats"]
+            if s:
+                col_a, col_b = st.columns(2)
+                with col_a:
+                    st.metric("Jumlah Alternatif", s.get("jumlah_alternatif", 0))
+                with col_b:
+                    st.metric("Jumlah Kriteria", s.get("jumlah_kriteria", 4))
 
     # ── Jalankan Analisis ─────────────────────────────────────────────────────
     if btn_run:
@@ -167,29 +156,23 @@ def show():
 
         st.success(f"Analisis **{analysis_id}** selesai. {len(analysis['rankings'])} kategori telah diperingkat.")
 
-        st.markdown(f"""
-        <div class="soft-card" style="margin-top:0.75rem;">
-            <div style="font-weight:600;color:#243B53;margin-bottom:0.75rem;">
-                Hasil Peringkat — {analysis_id}
-            </div>
-        """, unsafe_allow_html=True)
+        with st.container(border=True):
+            section_title(f"Hasil Peringkat — {analysis_id}", icon_key="award", tone="blue")
 
-        rank_colors = ["#6B9BD2", "#7BC4A4", "#E6A97E", "#A692D4", "#DF8C8A"]
-        for r in analysis["rankings"]:
-            rc = rank_colors[min(r["rank"] - 1, len(rank_colors) - 1)]
-            st.markdown(f"""
-            <div style="display:flex;align-items:center;gap:0.75rem;
-                        padding:0.55rem 0;border-bottom:1px solid #F0F4F8;">
-                <div style="width:26px;height:26px;border-radius:50%;background:{rc};
-                            color:white;font-weight:700;font-size:0.78rem;
-                            display:flex;align-items:center;justify-content:center;
-                            flex-shrink:0;">{r['rank']}</div>
-                <div style="flex:1;font-weight:500;font-size:0.86rem;color:#243B53;">{r['nama']}</div>
-                <div style="font-weight:700;color:#3A6BA5;font-size:0.88rem;">
-                    {r['nilai_preferensi']:.4f}
-                </div>
-            </div>
-            """, unsafe_allow_html=True)
+            rank_colors = ["#6B9BD2", "#7BC4A4", "#E6A97E", "#A692D4", "#DF8C8A"]
+            for r in analysis["rankings"]:
+                rc = rank_colors[min(r["rank"] - 1, len(rank_colors) - 1)]
+                st.markdown(
+                    f'<div style="display:flex;align-items:center;gap:0.75rem;'
+                    f'padding:0.55rem 0;border-bottom:1px solid #F0F4F8;">'
+                    f'<div style="width:26px;height:26px;border-radius:50%;background:{rc};'
+                    f'color:white;font-weight:700;font-size:0.78rem;'
+                    f'display:flex;align-items:center;justify-content:center;'
+                    f'flex-shrink:0;">{r["rank"]}</div>'
+                    f'<div style="flex:1;font-weight:500;font-size:0.86rem;color:#243B53;">{r["nama"]}</div>'
+                    f'<div style="font-weight:700;color:#3A6BA5;font-size:0.88rem;">'
+                    f'{r["nilai_preferensi"]:.4f}</div></div>',
+                    unsafe_allow_html=True,
+                )
 
-        st.markdown("</div>", unsafe_allow_html=True)
         st.info("Buka menu **Hasil Analisis** untuk melihat grafik dan detail lengkap.")
